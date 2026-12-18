@@ -4,7 +4,7 @@ Projeto separado do firmware principal.
 
 ## O que faz
 
-- O ESP32 conecta no Wi-Fi com `SSID` e senha hardcoded.
+- O ESP32 lê o nome e a senha da rede Wi-Fi de `config.local.h`.
 - Monitora varios sensores de movimento.
 - No boot, registra os sensores no backend.
 - Depois envia apenas o `sensor_id` quando detecta movimento.
@@ -24,15 +24,13 @@ Projeto separado do firmware principal.
 - `GET /sensors?limit=50`
 - `GET /movements?limit=50`
 
-## Configuracao principal
+## Configuração do firmware
 
-No sketch, ajuste:
+No diretório `hub_sensores_api`, copie [`config.example.h`](config.example.h) para `config.local.h` antes de compilar. O sketch inclui esse arquivo, que fica fora do Git.
 
-- `WIFI_SSID`
-- `WIFI_PASSWORD`
-- `SENSOR_REGISTER_URL`
-- `MOVEMENT_URL`
-- lista `sensores[]`
+- Em `config.local.h`, preencha `WIFI_SSID`, `WIFI_PASSWORD`, `DEVICE_ID` e `url_default`. Use em `url_default` a URL base do servidor que o ESP32 consegue acessar, sem acrescentar `/sensors/register` nem `/movements`: o firmware monta essas rotas.
+- A lista de sensores fica em [`sensores_config.h`](sensores_config.h).
+- Não publique o `config.local.h` nem copie as credenciais para o sketch ou para o README.
 
 ## Executar o servidor
 
