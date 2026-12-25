@@ -40,6 +40,24 @@ python .\server.py
 
 Servidor padrao na porta `5080`.
 
+## Dados persistentes e backup
+
+O servidor resolve os caminhos a partir do diretório de `server.py`, independentemente de onde o comando Python foi iniciado.
+
+| Arquivo ou diretório | Conteúdo |
+| --- | --- |
+| `sensor_events.db` | Banco SQLite com sensores, movimentos, contatos, configurações, comandos e logs dos dispositivos. |
+| `snapshots/` | Arquivos de imagem e vídeo associados aos eventos, separados do banco. |
+| `.env` | Configuração local das integrações e da limpeza automática de mídias. Use `.env.example` como referência. |
+
+Para fazer uma cópia completa para manutenção:
+
+1. Pare o servidor de forma normal antes da cópia, evitando registros novos durante o backup.
+2. Copie o banco e, se existirem, os arquivos auxiliares SQLite associados ao banco, o diretório `snapshots/` e a configuração `.env` para um local privado e protegido.
+3. Confira a restauração primeiro em uma cópia isolada do projeto, com integrações externas desativadas e sem dispositivos reais conectados. Inicie o servidor de teste e verifique se os registros e as mídias esperados aparecem.
+
+Não copie apenas o arquivo do banco enquanto o servidor estiver gravando; use um backup consistente do SQLite se precisar manter o serviço ativo. Não publique o banco, os snapshots, as configurações locais nem os backups no Git: podem conter dados pessoais e credenciais.
+
 ## Compilar o firmware
 
 ```powershell
