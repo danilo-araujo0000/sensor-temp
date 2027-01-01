@@ -40,6 +40,35 @@ python .\server.py
 
 Servidor padrao na porta `5080`.
 
+## Diagnosticar eventos que não aparecem no painel
+
+Em um ambiente local de teste, consulte as rotas de leitura:
+
+```powershell
+curl.exe http://localhost:5080/health
+curl.exe "http://localhost:5080/sensors?limit=10"
+curl.exe "http://localhost:5080/movements?limit=10"
+```
+
+- `/health` indica que a API respondeu, mas não atesta a comunicação do ESP32.
+- `/sensors` lista sensores registrados; `/movements` lista os movimentos efetivamente armazenados, do mais recente para o mais antigo. Uma lista vazia não significa necessariamente falha da API.
+
+Ao investigar o retorno de um `POST /movements` enviado pelo firmware, confira também o campo `stored` no JSON. O código HTTP sozinho não é suficiente:
+
+| HTTP | Valor relevante | Significado |
+| --- | --- | --- |
+| 201 | `stored: true` | O movimento foi registrado no SQLite. |
+| 202 | `stored: false`, `reason: cooldown_active` | O mesmo sensor ainda está no intervalo de 20 segundos. |
+| 202 | `stored: false`, `reason: sensor_disabled` | O sensor está desabilitado. |
+| 404 | `reason: sensor_not_registered` | O identificador não consta no cadastro. |
+| 404 | `reason: schedule_day_blocked`, `schedule_alternate_blocked` ou `schedule_time_blocked` | A programação do sensor impediu o registro. |
+| 400 | `error: sensor_id_required` | O identificador está ausente ou vazio. |
+| 401 | `error: unauthorized` | A autenticação do dispositivo falhou. |
+
+Quando houver `cooldown_active`, consulte `retry_after_seconds` antes de interpretar eventos próximos como perdidos. O registro de um movimento pode também disparar automações e capturas de câmera; não gere movimentos artificiais em produção. Use apenas uma instalação isolada, sem integrações reais, para testar a gravação de eventos.
+
+Implementação: [server.py](server.py), funções `insert_movement` e `do_POST`.
+
 ## Dados persistentes e backup
 
 O servidor resolve os caminhos a partir do diretório de `server.py`, independentemente de onde o comando Python foi iniciado.
